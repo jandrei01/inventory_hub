@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="Inventory Hub" suffix=" · Inventory Hub" phx-no-format>{assigns[:page_title]}</.live_title>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+    <script>
+      (() => {
+        const systemTheme = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+        const setTheme = (theme) => {
+          if (theme === "system") {
+            localStorage.removeItem("phx:theme");
+            document.documentElement.setAttribute("data-theme", systemTheme());
+            document.documentElement.setAttribute("data-theme-source", "system");
+          } else {
+            localStorage.setItem("phx:theme", theme);
+            document.documentElement.setAttribute("data-theme", theme);
+            document.documentElement.setAttribute("data-theme-source", "user");
+          }
+        };
+        if (!document.documentElement.hasAttribute("data-theme")) {
+          setTheme(localStorage.getItem("phx:theme") || "system");
+        }
+        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
+        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
+
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+          if (document.documentElement.getAttribute("data-theme-source") === "system") {
+            document.documentElement.setAttribute("data-theme", systemTheme());
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <%= if @current_scope do %>
+      <div class="drawer lg:drawer-open">
+        <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
+
+        <div class="drawer-content flex flex-col">
+          <!-- Top navbar for mobile -->
+          <div class="navbar bg-base-200 lg:hidden">
+            <div class="flex-none">
+              <label for="sidebar-drawer" class="btn btn-square btn-ghost drawer-button">
+                <.icon name="hero-bars-3" class="size-6" />
+              </label>
+            </div>
+            <div class="flex-1">
+              <span class="text-lg font-bold px-2">Inventory Hub</span>
+            </div>
+          </div>
+
+          <!-- Page content -->
+          {@inner_content}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="drawer-side z-40">
+          <label for="sidebar-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+          <aside class="bg-base-200 min-h-full w-64 flex flex-col">
+            <!-- Logo -->
+            <div class="p-4 border-b border-base-300">
+              <a href={~p"/dashboard"} class="flex items-center gap-3">
+                <div class="bg-primary text-primary-content rounded-lg p-2">
+                  <.icon name="hero-cube" class="size-6" />
+                </div>
+                <span class="text-xl font-bold">Inventory Hub</span>
+              </a>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4">
+              <ul class="menu menu-md gap-1">
+                <li>
+                  <.link navigate={~p"/dashboard"} >
+                    <.icon name="hero-squares-2x2" class="size-5" /> Dashboard
+                  </.link>
+                </li>
+                <li>
+                  <.link navigate={~p"/products"} >
+                    <.icon name="hero-cube" class="size-5" /> Products
+                  </.link>
+                </li>
+                <li>
+                  <.link navigate={~p"/categories"} >
+                    <.icon name="hero-tag" class="size-5" /> Categories
+                  </.link>
+                </li>
+                <li>
+                  <.link navigate={~p"/suppliers"} >
+                    <.icon name="hero-truck" class="size-5" /> Suppliers
+                  </.link>
+                </li>
+
+                <li class="menu-title mt-4">Stock Management</li>
+                <li>
+                  <.link navigate={~p"/stock/in"} >
+                    <.icon name="hero-arrow-down-tray" class="size-5" /> Stock In
+                  </.link>
+                </li>
+                <li>
+                  <.link navigate={~p"/stock/out"} >
+                    <.icon name="hero-arrow-up-tray" class="size-5" /> Stock Out
+                  </.link>
+                </li>
+
+                <li class="menu-title mt-4">Analytics</li>
+                <li>
+                  <.link navigate={~p"/reports"} >
+                    <.icon name="hero-chart-bar" class="size-5" /> Reports
+                  </.link>
+                </li>
+              </ul>
+            </nav>
+
+            <!-- Theme Toggle -->
+            <div class="px-4 pb-2">
+              <p class="text-xs font-medium uppercase tracking-wide text-base-content/40 mb-2 px-1">Theme</p>
+              <Layouts.theme_toggle />
+            </div>
+
+            <!-- User section -->
+            <div class="p-4 border-t border-base-300">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="avatar placeholder">
+                  <div class="bg-neutral text-neutral-content w-10 rounded-full">
+                    <span class="text-sm"><%= String.first(@current_scope.user.email) |> String.upcase() %></span>
+                  </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium truncate"><%= @current_scope.user.email %></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <.link href={~p"/users/settings"} class="btn btn-sm btn-ghost flex-1">
+                  <.icon name="hero-cog-6-tooth-micro" class="size-4" /> Settings
+                </.link>
+                <.link href={~p"/users/log-out"} method="delete" class="btn btn-sm btn-ghost">
+                  <.icon name="hero-arrow-right-start-on-rectangle-micro" class="size-4" />
+                </.link>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    <% else %>
+      <!-- Unauthenticated layout -->
+      <div class="min-h-screen flex flex-col">
+        <nav class="navbar bg-base-200 px-4 sm:px-6 lg:px-8">
+          <div class="flex-1">
+            <a href="/" class="flex items-center gap-3">
+              <div class="bg-primary text-primary-content rounded-lg p-2">
+                <.icon name="hero-cube" class="size-6" />
+              </div>
+              <span class="text-xl font-bold">Inventory Hub</span>
+            </a>
+          </div>
+          <div class="flex-none">
+            <ul class="menu menu-horizontal gap-2">
+              <li><.link href={~p"/users/register"} class="btn btn-ghost btn-sm">Register</.link></li>
+              <li><.link href={~p"/users/log-in"} class="btn btn-primary btn-sm">Log in</.link></li>
+            </ul>
+          </div>
+        </nav>
+        {@inner_content}
+      </div>
+    <% end %>
+  </body>
+</html>
