@@ -37,7 +37,11 @@ let Hooks = {
     },
     updated() {
       if (!this.el.open) {
+        const focused = document.activeElement
         this.el.showModal()
+        if (focused && this.el.contains(focused)) {
+          focused.focus()
+        }
       }
     }
   },
