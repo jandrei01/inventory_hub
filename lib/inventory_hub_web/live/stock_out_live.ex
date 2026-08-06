@@ -6,17 +6,24 @@ defmodule InventoryHubWeb.StockOutLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    products = Inventory.list_products()
-    movements = Inventory.list_stock_movements(type: "out")
-    changeset = Inventory.change_stock_movement(%StockMovement{})
+    if socket.assigns.current_scope.user.role != "super_admin" do
+      {:ok,
+       socket
+       |> put_flash(:error, "Only Super Admin can access Stock Out.")
+       |> redirect(to: ~p"/dashboard")}
+    else
+      products = Inventory.list_products()
+      movements = Inventory.list_stock_movements(type: "out")
+      changeset = Inventory.change_stock_movement(%StockMovement{})
 
-    {:ok,
-     socket
-     |> assign(:page_title, "Stock Out")
-     |> assign(:products, products)
-     |> assign(:movements, movements)
-     |> assign(:selected_product, nil)
-     |> assign(:form, to_form(changeset))}
+      {:ok,
+       socket
+       |> assign(:page_title, "Stock Out")
+       |> assign(:products, products)
+       |> assign(:movements, movements)
+       |> assign(:selected_product, nil)
+       |> assign(:form, to_form(changeset))}
+    end
   end
 
   @impl true

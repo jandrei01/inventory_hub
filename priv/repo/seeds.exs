@@ -15,7 +15,11 @@ user
 |> User.confirm_changeset()
 |> Repo.update!()
 
-IO.puts("Created demo user: demo@inventoryhub.com / password123456")
+user
+|> Ecto.Changeset.change(role: "super_admin")
+|> Repo.update!()
+
+IO.puts("Created demo user (super_admin): demo@inventoryhub.com / password123456")
 
 # Categories
 categories =

@@ -59,17 +59,21 @@ defmodule InventoryHubWeb.CategoryLive do
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
-    category = Inventory.get_category!(id)
+    if socket.assigns.current_scope.user.role != "super_admin" do
+      {:noreply, put_flash(socket, :error, "Only Super Admin can delete categories.")}
+    else
+      category = Inventory.get_category!(id)
 
-    case Inventory.delete_category(category) do
-      {:ok, _} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Category deleted.")
-         |> assign(:categories, Inventory.list_categories(search: socket.assigns.search))}
+      case Inventory.delete_category(category) do
+        {:ok, _} ->
+          {:noreply,
+           socket
+           |> put_flash(:info, "Category deleted.")
+           |> assign(:categories, Inventory.list_categories(search: socket.assigns.search))}
 
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Cannot delete category with associated products.")}
+        {:error, _} ->
+          {:noreply, put_flash(socket, :error, "Cannot delete category with associated products.")}
+      end
     end
   end
 
@@ -171,6 +175,7 @@ defmodule InventoryHubWeb.CategoryLive do
                       <.icon name="hero-pencil-square-micro" class="size-4" />
                     </button>
                     <button
+                      :if={@current_scope.user.role == "super_admin"}
                       class="btn btn-ghost btn-sm text-error"
                       phx-click="delete"
                       phx-value-id={category.id}

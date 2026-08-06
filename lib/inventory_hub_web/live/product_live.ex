@@ -104,17 +104,21 @@ defmodule InventoryHubWeb.ProductLive do
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
-    product = Inventory.get_product!(id)
+    if socket.assigns.current_scope.user.role != "super_admin" do
+      {:noreply, put_flash(socket, :error, "Only Super Admin can delete products.")}
+    else
+      product = Inventory.get_product!(id)
 
-    case Inventory.delete_product(product) do
-      {:ok, _} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Product deleted.")
-         |> assign(:products, fetch_products(socket.assigns))}
+      case Inventory.delete_product(product) do
+        {:ok, _} ->
+          {:noreply,
+           socket
+           |> put_flash(:info, "Product deleted.")
+           |> assign(:products, fetch_products(socket.assigns))}
 
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Cannot delete product with stock movements.")}
+        {:error, _} ->
+          {:noreply, put_flash(socket, :error, "Cannot delete product with stock movements.")}
+      end
     end
   end
 
@@ -260,6 +264,7 @@ defmodule InventoryHubWeb.ProductLive do
                       <.icon name="hero-pencil-square-micro" class="size-4" />
                     </button>
                     <button
+                      :if={@current_scope.user.role == "super_admin"}
                       class="btn btn-ghost btn-sm text-error"
                       phx-click="delete"
                       phx-value-id={product.id}

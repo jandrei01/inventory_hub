@@ -103,7 +103,7 @@
                     <.icon name="hero-arrow-down-tray" class="size-5" /> Stock In
                   </.link>
                 </li>
-                <li>
+                <li :if={@current_scope && @current_scope.user.role == "super_admin"}>
                   <.link navigate={~p"/stock/out"} >
                     <.icon name="hero-arrow-up-tray" class="size-5" /> Stock Out
                   </.link>

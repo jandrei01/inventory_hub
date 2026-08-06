@@ -79,17 +79,21 @@ defmodule InventoryHubWeb.SupplierLive do
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
-    supplier = Inventory.get_supplier!(id)
+    if socket.assigns.current_scope.user.role != "super_admin" do
+      {:noreply, put_flash(socket, :error, "Only Super Admin can delete suppliers.")}
+    else
+      supplier = Inventory.get_supplier!(id)
 
-    case Inventory.delete_supplier(supplier) do
-      {:ok, _} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, "Supplier deleted.")
-         |> assign(:suppliers, Inventory.list_suppliers(search: socket.assigns.search))}
+      case Inventory.delete_supplier(supplier) do
+        {:ok, _} ->
+          {:noreply,
+           socket
+           |> put_flash(:info, "Supplier deleted.")
+           |> assign(:suppliers, Inventory.list_suppliers(search: socket.assigns.search))}
 
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Cannot delete supplier with associated products.")}
+        {:error, _} ->
+          {:noreply, put_flash(socket, :error, "Cannot delete supplier with associated products.")}
+      end
     end
   end
 
@@ -163,6 +167,7 @@ defmodule InventoryHubWeb.SupplierLive do
                       <.icon name="hero-pencil-square-micro" class="size-4" />
                     </button>
                     <button
+                      :if={@current_scope.user.role == "super_admin"}
                       class="btn btn-ghost btn-sm text-error"
                       phx-click="delete"
                       phx-value-id={supplier.id}
