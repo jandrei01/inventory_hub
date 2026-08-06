@@ -109,6 +109,13 @@
                   </.link>
                 </li>
 
+                <li :if={@current_scope && @current_scope.user.role == "super_admin"} class="menu-title mt-4">Admin</li>
+                <li :if={@current_scope && @current_scope.user.role == "super_admin"}>
+                  <.link navigate={~p"/users/manage"} >
+                    <.icon name="hero-users" class="size-5" /> User Management
+                  </.link>
+                </li>
+
                 <li class="menu-title mt-4">Analytics</li>
                 <li>
                   <.link navigate={~p"/reports"} >

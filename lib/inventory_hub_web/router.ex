@@ -35,6 +35,7 @@ defmodule InventoryHubWeb.Router do
       live "/stock/in", StockInLive
       live "/stock/out", StockOutLive
       live "/reports", ReportLive
+      live "/users/manage", UserManagementLive
     end
   end
 

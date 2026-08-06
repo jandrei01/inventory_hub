@@ -60,6 +60,31 @@ defmodule InventoryHub.Accounts do
   """
   def get_user!(id), do: Repo.get!(User, id)
 
+  def list_users do
+    User
+    |> order_by([u], asc: u.email)
+    |> Repo.all()
+  end
+
+  def create_user_with_password(attrs) do
+    %User{}
+    |> User.email_changeset(attrs)
+    |> User.password_changeset(attrs)
+    |> Ecto.Changeset.put_change(:role, attrs["role"] || attrs[:role] || "user")
+    |> Ecto.Changeset.put_change(:confirmed_at, DateTime.utc_now(:second))
+    |> Repo.insert()
+  end
+
+  def update_user_role(%User{} = user, role) do
+    user
+    |> Ecto.Changeset.change(role: role)
+    |> Repo.update()
+  end
+
+  def delete_user(%User{} = user) do
+    Repo.delete(user)
+  end
+
   ## User registration
 
   @doc """
