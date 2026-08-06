@@ -27,6 +27,24 @@ import topbar from "../vendor/topbar"
 
 let Hooks = {
   ...colocatedHooks,
+  Modal: {
+    mounted() {
+      this.el.showModal()
+      this.el.addEventListener("cancel", (e) => {
+        e.preventDefault()
+        this.pushEvent("cancel", {})
+      })
+    },
+    updated() {
+      if (!this.el.open) {
+        const focused = document.activeElement
+        this.el.showModal()
+        if (focused && this.el.contains(focused)) {
+          focused.focus()
+        }
+      }
+    }
+  },
   Download: {
     mounted() {
       this.handleEvent("download", ({content, filename}) => {

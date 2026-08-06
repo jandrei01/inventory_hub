@@ -462,36 +462,23 @@ defmodule InventoryHubWeb.CoreComponents do
     <dialog
       id={@id}
       class="modal"
-      phx-mounted={@show && show_modal(@id)}
-      phx-remove={hide_modal(@id)}
+      phx-hook="Modal"
     >
       <div class="modal-box">
-        <form method="dialog">
-          <button
-            class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-            phx-click={@on_cancel || hide_modal(@id)}
-          >
-            <.icon name="hero-x-mark" class="size-5" />
-          </button>
-        </form>
+        <button
+          type="button"
+          class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          phx-click={@on_cancel || JS.push("cancel")}
+        >
+          <.icon name="hero-x-mark" class="size-5" />
+        </button>
         {render_slot(@inner_block)}
       </div>
       <form method="dialog" class="modal-backdrop">
-        <button phx-click={@on_cancel || hide_modal(@id)}>close</button>
+        <button phx-click={@on_cancel || JS.push("cancel")}>close</button>
       </form>
     </dialog>
     """
-  end
-
-  defp show_modal(id) do
-    %JS{}
-    |> JS.exec("showModal", to: "##{id}")
-  end
-
-  defp hide_modal(id) do
-    %JS{}
-    |> JS.exec("close", to: "##{id}")
-    |> JS.push("cancel")
   end
 
   ## JS Commands
